@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>图 04 · 系统接口全景图（含监管上报与接口清单）</title>
+<style>
+  :root{
+    --cream:#F5F0E8;--cream-soft:#FAF7F2;--paper:#FFFFFF;
+    --ink:#1F1E1D;--ink-2:#3D3A36;--ink-3:#6B655D;--ink-4:#8B8579;
+    --hairline:#E5DDD0;--hairline-soft:#EFE9DD;
+    --accent:#CC785C;--accent-bg:#F4E1D5;
+    --c-chest:#A8453A;--c-af:#4A6B8A;--c-chd:#5A7A4B;
+    --c-reg:#5A554E;--c-hosp:#4A6B5A;--c-hub:#6B4A6B;
+    --c-grass:#A8632F;--c-pat:#8A4060;--c-tbd:#B8842C;
+    --st-done-bg:#DFE7D7;--st-done:#4A6B3D;
+    --st-extend-bg:#DEE6E0;--st-extend:#4A6B5A;
+    --st-new-bg:#DDE4ED;--st-new:#3A5670;
+    --st-tbd-bg:#F2E4C4;--st-tbd:#8B6620;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6;letter-spacing:0.01em;}
+  .wrap{max-width:1920px;margin:0 auto;padding:32px 40px 56px;}
+  .serif{font-family:"Charter","Iowan Old Style","Source Serif Pro",Georgia,"Songti SC",serif;}
+
+  .topnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .topnav a.back{color:var(--ink-3);text-decoration:none;font-size:13px;}
+  .topnav a.back:hover{color:var(--accent);}
+  .pagelinks{display:flex;gap:0;border:1px solid var(--hairline);border-radius:2px;overflow:hidden;background:var(--paper);}
+  .pagelinks a{padding:7px 14px;font-size:12px;text-decoration:none;color:var(--ink-2);border-right:1px solid var(--hairline);transition:0.15s;}
+  .pagelinks a:last-child{border-right:none;}
+  .pagelinks a:hover{background:var(--cream-soft);}
+  .pagelinks a.cur{background:var(--ink);color:var(--cream);}
+
+  header.title{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:32px;padding-bottom:24px;border-bottom:1px solid var(--hairline);}
+  .title-left .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;margin-bottom:14px;}
+  .title-left .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent);}
+  .title-left h1.serif{font-size:30px;margin:0 0 8px;letter-spacing:-0.01em;font-weight:500;color:var(--ink);}
+  .title-left .sub{color:var(--ink-3);font-size:14px;}
+  .title-right{font-size:12.5px;color:var(--ink-3);text-align:right;max-width:480px;line-height:1.7;}
+  .title-right b{color:var(--ink-2);font-weight:600;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px 28px;padding:14px 18px;background:var(--paper);border:1px solid var(--hairline);margin-bottom:18px;font-size:12.5px;color:var(--ink-3);}
+  .legend .item{display:flex;align-items:center;gap:9px;}
+  .badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:0.04em;}
+  .badge.done{background:var(--st-done-bg);color:var(--st-done);}
+  .badge.extend{background:var(--st-extend-bg);color:var(--st-extend);}
+  .badge.new{background:var(--st-new-bg);color:var(--st-new);}
+  .badge.tbd{background:var(--st-tbd-bg);color:var(--st-tbd);}
+  .line-sample{width:32px;height:0;border-top:1.5px solid var(--ink-2);position:relative;}
+  .line-sample.dashed{border-top-style:dashed;}
+  .line-sample.dotted{border-top-style:dotted;border-top-color:var(--c-tbd);}
+  .line-sample::after{content:"";position:absolute;right:-1px;top:-4px;border:4px solid transparent;border-left-color:var(--ink-2);}
+  .line-sample.dotted::after{border-left-color:var(--c-tbd);}
+
+  .stage{background:var(--paper);border:1px solid var(--hairline);padding:0;overflow-x:auto;}
+  svg.arch{width:100%;height:auto;display:block;min-width:1700px;}
+
+  .panel{background:var(--paper);border:1px solid var(--hairline);padding:28px 32px;margin-top:18px;}
+  .panel h3{margin:0 0 18px;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-3);font-weight:600;display:flex;align-items:center;gap:10px;}
+  .panel h3 .dot{width:8px;height:8px;border-radius:2px;}
+  table.interfaces{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.interfaces th,table.interfaces td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--hairline-soft);vertical-align:top;}
+  table.interfaces th{background:transparent;font-weight:600;color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:0.1em;border-bottom:1px solid var(--hairline);}
+  table.interfaces td.src{color:var(--ink);font-weight:600;}
+  table.interfaces td.tgt{color:var(--ink-2);}
+  table.interfaces tr:hover td{background:var(--cream-soft);}
+  table.interfaces .arrow{color:var(--ink-4);padding:0 4px;font-weight:500;}
+  table.interfaces .arrow.bi{color:var(--accent);font-weight:700;}
+
+  .panel.checklist ul{margin:0;padding:0;list-style:none;}
+  .panel.checklist li{padding:12px 0;border-bottom:1px solid var(--hairline-soft);color:var(--ink-2);font-size:13.5px;line-height:1.7;display:flex;gap:18px;}
+  .panel.checklist li:last-child{border-bottom:none;}
+  .panel.checklist li:first-child{padding-top:0;}
+  .panel.checklist li .li-num{flex-shrink:0;font-size:11px;color:var(--accent);font-weight:600;letter-spacing:0.1em;font-family:"SF Mono",ui-monospace,monospace;margin-top:3px;width:32px;}
+  .panel.checklist li b{color:var(--ink);font-weight:600;}
+
+  .footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--hairline);color:var(--ink-4);font-size:12px;text-align:center;letter-spacing:0.02em;}
+
+  /* SVG */
+  .tier-strip{fill:#5A554E;}
+  .tier-label{font-size:10px;font-weight:600;fill:#FAF7F2;letter-spacing:0.3em;}
+  .box-title{font-size:13px;font-weight:600;fill:var(--ink);letter-spacing:0.01em;}
+  .box-sub{font-size:10.5px;fill:var(--ink-3);font-style:italic;}
+  .box-line{font-size:10.5px;fill:var(--ink-2);}
+  .box-existing{font-size:10px;fill:var(--st-done);font-weight:600;}
+  .box-tbd{font-size:10px;fill:var(--c-tbd);font-weight:600;}
+  .badge-text{font-size:9.5px;font-weight:600;letter-spacing:0.04em;}
+  .edge{fill:none;stroke-linejoin:round;stroke-linecap:round;}
+  .edge.svc{stroke:#2C2B29;stroke-width:1.4;}
+  .edge.data{stroke:#6B655D;stroke-width:1.2;stroke-dasharray:5 3;}
+  .edge.tbd{stroke:var(--c-tbd);stroke-width:1.2;stroke-dasharray:2 3;}
+  .edge.dim{stroke:#A39A8C;stroke-width:1;stroke-dasharray:3 3;}
+  .edge-label{font-size:10px;fill:var(--ink-3);font-weight:500;}
+  .edge-label-bg{fill:var(--paper);}
+
+  @media print{body{background:var(--paper);}.topnav,.pagelinks{display:none;}.stage{border:none;}.wrap{padding:20px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topnav">
+  <a class="back" href="index.html">← 返回图集导航</a>
+  <div class="pagelinks">
+    <a href="index.html">首页</a>
+    <a href="01-胸痛急救业务线.html">01 胸痛</a>
+    <a href="02-房颤筛查业务线.html">02 房颤</a>
+    <a href="03-冠心病高危业务线.html">03 冠心病</a>
+    <a href="04-系统接口全景.html" class="cur">04 系统全景</a>
+  </div>
+</div>
+
+<header class="title">
+  <div class="title-left">
+    <div class="eyebrow">推荐先看 · 主纲</div>
+    <h1 class="serif">系统接口全景图 + 接口清单</h1>
+    <div class="sub">每个系统单独成节点 · 5 层架构 · 含监管上报与接口状态</div>
+  </div>
+  <div class="title-right">
+    用作每次供应商沟通的主纲 · 业务线泳道图（图 01-03）作为详图配合<br>
+    接口清单可直接打印交各家供应商认领、补充字段
+  </div>
+</header>
+
+<div class="legend">
+  <div class="item"><span class="badge done">已建</span>现有可直接复用</div>
+  <div class="item"><span class="badge extend">已建可扩展</span>在现有系统上加功能</div>
+  <div class="item"><span class="badge new">待建</span>需新增（开发或采购）</div>
+  <div class="item"><span class="badge tbd">待确认</span>方案 / 字段 / 权限未定</div>
+  <div class="item" style="margin-left:auto;"><span class="line-sample"></span>服务流程</div>
+  <div class="item"><span class="line-sample dashed"></span>数据上报 / 回流</div>
+  <div class="item"><span class="line-sample dotted"></span>待确认</div>
+</div>
+
+<div class="stage">
+<svg class="arch" viewBox="0 0 1880 1040" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ah-svc"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2C2B29"/></marker>
+    <marker id="ah-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#6B655D"/></marker>
+    <marker id="ah-tbd"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#B8842C"/></marker>
+    <marker id="ah-dim"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#A39A8C"/></marker>
+  </defs>
+
+  <!-- Tier strip labels (left side) -->
+  <rect x="0" y="80"  width="40" height="120" fill="#5A554E"/>
+  <rect x="0" y="260" width="40" height="140" fill="#6B4A6B"/>
+  <rect x="0" y="460" width="40" height="140" fill="#4A6B5A"/>
+  <rect x="0" y="660" width="40" height="140" fill="#A8632F"/>
+  <rect x="0" y="860" width="40" height="140" fill="#1F1E1D"/>
+
+  <text class="tier-label" x="20" y="140" text-anchor="middle" transform="rotate(-90,20,140)">监 管 层</text>
+  <text class="tier-label" x="20" y="330" text-anchor="middle" transform="rotate(-90,20,330)">中 枢 平 台</text>
+  <text class="tier-label" x="20" y="530" text-anchor="middle" transform="rotate(-90,20,530)">业 务 源 系 统</text>
+  <text class="tier-label" x="20" y="730" text-anchor="middle" transform="rotate(-90,20,730)">用 户 服 务 端</text>
+  <text class="tier-label" x="20" y="930" text-anchor="middle" transform="rotate(-90,20,930)">看 板 层</text>
+
+  <!-- Tier separator hairlines -->
+  <line x1="40" y1="200" x2="1840" y2="200" stroke="var(--hairline)" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <line x1="40" y1="400" x2="1840" y2="400" stroke="var(--hairline)" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <line x1="40" y1="600" x2="1840" y2="600" stroke="var(--hairline)" stroke-width="0.6" stroke-dasharray="2 4"/>
+  <line x1="40" y1="800" x2="1840" y2="800" stroke="var(--hairline)" stroke-width="0.6" stroke-dasharray="2 4"/>
+
+  <!-- =================== TIER 1 监管 (y=85-195) =================== -->
+  <!-- 5 nodes, w=332, gap=30, starting x=60 -->
+  <g>
+    <rect x="60" y="85" width="332" height="110" rx="2" fill="#fff" stroke="#5A554E" stroke-width="0.8"/>
+    <rect x="60" y="85" width="3" height="110" fill="#5A554E"/>
+    <text class="box-title" x="78" y="108">市 / 区卫健委</text>
+    <text class="box-line"  x="78" y="128">政策授权 · 数据使用边界 · 经费监管</text>
+    <text class="box-sub"   x="78" y="148">中央高质量发展经费</text>
+    <rect x="78" y="160" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="98" y="172" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="422" y="85" width="332" height="110" rx="2" fill="#fff" stroke="#A8453A" stroke-width="0.8"/>
+    <rect x="422" y="85" width="3" height="110" fill="#A8453A"/>
+    <text class="box-title" x="440" y="108">市级胸痛中心管理平台</text>
+    <text class="box-line"  x="440" y="128">区域胸痛数据汇聚 · 实时质控</text>
+    <text class="box-sub"   x="440" y="148">D-to-B 等关键时间节点</text>
+    <rect x="440" y="160" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="460" y="172" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="784" y="85" width="332" height="110" rx="2" fill="#fff" stroke="#A8453A" stroke-width="0.8"/>
+    <rect x="784" y="85" width="3" height="110" fill="#A8453A"/>
+    <text class="box-title" x="802" y="108">国家胸痛中心数据平台</text>
+    <text class="box-line"  x="802" y="128">国家级胸痛上报与认证</text>
+    <text class="box-sub"   x="802" y="148">卓越胸痛单元考核字段</text>
+    <rect x="802" y="160" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="822" y="172" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="1146" y="85" width="332" height="110" rx="2" fill="#fff" stroke="#5A554E" stroke-width="0.8"/>
+    <rect x="1146" y="85" width="3" height="110" fill="#5A554E"/>
+    <text class="box-title" x="1164" y="108">国家心血管 / 慢病平台</text>
+    <text class="box-line"  x="1164" y="128">房颤登记 · 冠心病高危上报</text>
+    <text class="box-sub"   x="1164" y="148">慢病随访上报通道</text>
+    <rect x="1164" y="160" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="1184" y="172" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="1508" y="85" width="332" height="110" rx="2" fill="#fff" stroke="#5A554E" stroke-width="0.8"/>
+    <rect x="1508" y="85" width="3" height="110" fill="#5A554E"/>
+    <text class="box-title" x="1526" y="108">市级基层公卫 / 健康档案</text>
+    <text class="box-line"  x="1526" y="128">基层居民健康档案 · 慢病随访</text>
+    <text class="box-sub"   x="1526" y="148">数据权限归属市级</text>
+    <rect x="1526" y="160" width="80" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1566" y="172" text-anchor="middle" fill="var(--st-tbd)">边界 待确认</text>
+  </g>
+
+  <!-- =================== TIER 2 中枢 (y=265-395) =================== -->
+  <!-- 4 nodes, w=408, gap=49 -->
+  <g>
+    <rect x="60" y="265" width="408" height="130" rx="2" fill="#fff" stroke="#6B4A6B" stroke-width="1.5"/>
+    <rect x="60" y="265" width="3" height="130" fill="#6B4A6B"/>
+    <text class="box-title" x="78" y="290" style="font-size:14px">心血管病全流程管理系统</text>
+    <text class="box-sub"   x="78" y="308">（厦门 I 健康 · 现有平台）</text>
+    <text class="box-line"  x="78" y="330">— 现承载：冠心病高危慢病管理</text>
+    <text class="box-line"  x="78" y="346">— 拟扩展：房颤模块 · 急诊出院承接</text>
+    <text class="box-line"  x="78" y="362">— 作为基层随访的下行通道</text>
+    <rect x="78" y="372" width="70" height="18" rx="9" fill="var(--st-extend-bg)"/>
+    <text class="badge-text" x="113" y="384" text-anchor="middle" fill="var(--st-extend)">已建可扩展</text>
+    <rect x="156" y="372" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="206" y="384" text-anchor="middle" fill="var(--st-tbd)">房颤模块 待确认</text>
+  </g>
+  <g>
+    <rect x="517" y="265" width="408" height="130" rx="2" fill="#fff" stroke="#6B4A6B" stroke-width="2" stroke-dasharray="3 2"/>
+    <text class="box-title" x="535" y="290" style="font-size:14px">统一患者信息池 / 统一管理视图</text>
+    <text class="box-sub"   x="535" y="308">（项目重点新建 · 不替代现有系统）</text>
+    <text class="box-line"  x="535" y="330">— 三业务线主索引去重</text>
+    <text class="box-line"  x="535" y="346">— 全流程标签 · 多源数据视图</text>
+    <text class="box-line"  x="535" y="362">— 看板取数 · 指标计算</text>
+    <rect x="535" y="372" width="40" height="18" rx="9" fill="var(--st-new-bg)"/>
+    <text class="badge-text" x="555" y="384" text-anchor="middle" fill="var(--st-new)">待建</text>
+    <rect x="583" y="372" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="633" y="384" text-anchor="middle" fill="var(--st-tbd)">形态 待确认</text>
+  </g>
+  <g>
+    <rect x="974" y="265" width="408" height="130" rx="2" fill="#fff" stroke="#A8453A" stroke-width="1.5"/>
+    <rect x="974" y="265" width="3" height="130" fill="#A8453A"/>
+    <text class="box-title" x="992" y="290" style="font-size:14px">胸痛急救系统</text>
+    <text class="box-sub"   x="992" y="308">（卓越胸痛单元 · 现有平台）</text>
+    <text class="box-line"  x="992" y="330">— 院前 / 急诊 / 院内救治全链路</text>
+    <text class="box-line"  x="992" y="346">— 关键时间节点 · 上报市级 / 国家</text>
+    <text class="box-line"  x="992" y="362">— 需与厦门 I 健康互通（出院下转）</text>
+    <rect x="992" y="372" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="1012" y="384" text-anchor="middle" fill="var(--st-done)">已建</text>
+    <rect x="1040" y="372" width="110" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1095" y="384" text-anchor="middle" fill="var(--st-tbd)">中枢互通 待确认</text>
+  </g>
+  <g>
+    <rect x="1431" y="265" width="408" height="130" rx="2" fill="#fff" stroke="#6B4A6B" stroke-width="1.5"/>
+    <rect x="1431" y="265" width="3" height="130" fill="#6B4A6B"/>
+    <text class="box-title" x="1449" y="290" style="font-size:14px">分级诊疗办公室</text>
+    <text class="box-sub"   x="1449" y="308">（协调中枢 · 人工 + 工单系统）</text>
+    <text class="box-line"  x="1449" y="330">— 上转 / 下转工单生成与跟踪</text>
+    <text class="box-line"  x="1449" y="346">— 院内多科室协调</text>
+    <text class="box-line"  x="1449" y="362">— 异常预警规则维护</text>
+    <rect x="1449" y="372" width="70" height="18" rx="9" fill="var(--st-extend-bg)"/>
+    <text class="badge-text" x="1484" y="384" text-anchor="middle" fill="var(--st-extend)">已建可扩展</text>
+  </g>
+
+  <!-- =================== TIER 3 业务/源 (y=465-595) =================== -->
+  <!-- 7 nodes, w=232, gap=26 -->
+  <g>
+    <rect x="60" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#4A6B5A" stroke-width="1.5"/>
+    <rect x="60" y="465" width="3" height="130" fill="#4A6B5A"/>
+    <text class="box-title" x="78" y="488">我院 HIS</text>
+    <text class="box-sub"   x="78" y="506">临床信息系统</text>
+    <text class="box-line"  x="78" y="528">— 门诊 · 住院 · 检查 · 手术</text>
+    <text class="box-line"  x="78" y="544">— 出院摘要 · 用药 · 随访建议</text>
+    <text class="box-line"  x="78" y="560">— 所有业务线核心数据源</text>
+    <rect x="78" y="572" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="98" y="584" text-anchor="middle" fill="var(--st-done)">已建</text>
+    <rect x="126" y="572" width="90" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="171" y="584" text-anchor="middle" fill="var(--st-tbd)">接口 待确认</text>
+  </g>
+  <g>
+    <rect x="318" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#4A6B5A" stroke-width="0.8" stroke-dasharray="3 2"/>
+    <text class="box-title" x="336" y="488">我院 EMPI</text>
+    <text class="box-sub"   x="336" y="506">院内主索引</text>
+    <text class="box-line"  x="336" y="528">— 院内患者去重</text>
+    <text class="box-line"  x="336" y="544">— 业务线交叉的院内基础</text>
+    <text class="box-line"  x="336" y="560">— 与统一信息池映射</text>
+    <rect x="336" y="572" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="386" y="584" text-anchor="middle" fill="var(--st-tbd)">映射规则 待确认</text>
+  </g>
+  <g>
+    <rect x="576" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#4A6B5A" stroke-width="0.8"/>
+    <rect x="576" y="465" width="3" height="130" fill="#4A6B5A"/>
+    <text class="box-title" x="594" y="488">心电诊断中心</text>
+    <text class="box-sub"   x="594" y="506">我院专业判读</text>
+    <text class="box-line"  x="594" y="528">— 基层心电图集中判读</text>
+    <text class="box-line"  x="594" y="544">— 急诊心电快速通道</text>
+    <text class="box-line"  x="594" y="560">— 可承接房颤判读</text>
+    <rect x="594" y="572" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="614" y="584" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="834" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#4A6B8A" stroke-width="0.8"/>
+    <rect x="834" y="465" width="3" height="130" fill="#4A6B8A"/>
+    <text class="box-title" x="852" y="488">AI 心电 / 房颤筛查</text>
+    <text class="box-sub"   x="852" y="506">设备厂家系统</text>
+    <text class="box-line"  x="852" y="528">— 基层心电 AI 初筛</text>
+    <text class="box-line"  x="852" y="544">— 可穿戴 / 单导联设备</text>
+    <text class="box-line"  x="852" y="560">— 输出疑似名单</text>
+    <rect x="852" y="572" width="40" height="18" rx="9" fill="var(--st-new-bg)"/>
+    <text class="badge-text" x="872" y="584" text-anchor="middle" fill="var(--st-new)">待建</text>
+    <rect x="900" y="572" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="950" y="584" text-anchor="middle" fill="var(--st-tbd)">厂家清单 待协调</text>
+  </g>
+  <g>
+    <rect x="1092" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#5A7A4B" stroke-width="0.8"/>
+    <rect x="1092" y="465" width="3" height="130" fill="#5A7A4B"/>
+    <text class="box-title" x="1110" y="488">冠心病高危管理项目</text>
+    <text class="box-sub"   x="1110" y="506">现有专项</text>
+    <text class="box-line"  x="1110" y="528">— 高危患者档案</text>
+    <text class="box-line"  x="1110" y="544">— 风险分层 · 随访记录</text>
+    <text class="box-line"  x="1110" y="560">— 数据承载于厦门 I 健康</text>
+    <rect x="1110" y="572" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="1130" y="584" text-anchor="middle" fill="var(--st-done)">已建</text>
+  </g>
+  <g>
+    <rect x="1350" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#A8632F" stroke-width="1.5"/>
+    <rect x="1350" y="465" width="3" height="130" fill="#A8632F"/>
+    <text class="box-title" x="1368" y="488">基层 HIS / 公卫系统</text>
+    <text class="box-sub"   x="1368" y="506">多厂家</text>
+    <text class="box-line"  x="1368" y="528">— 基层日常诊疗 · 健康档案</text>
+    <text class="box-line"  x="1368" y="544">— 慢病随访记录</text>
+    <text class="box-line"  x="1368" y="560">— 接收下转、回写随访</text>
+    <rect x="1368" y="572" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="1388" y="584" text-anchor="middle" fill="var(--st-done)">已建</text>
+    <rect x="1416" y="572" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1466" y="584" text-anchor="middle" fill="var(--st-tbd)">厂家清单 待协调</text>
+  </g>
+  <g>
+    <rect x="1608" y="465" width="232" height="130" rx="2" fill="#fff" stroke="#5A554E" stroke-width="0.8" stroke-dasharray="3 2"/>
+    <text class="box-title" x="1626" y="488">区域既有数据资源</text>
+    <text class="box-sub"   x="1626" y="506">按权限调用</text>
+    <text class="box-line"  x="1626" y="528">— 既往心电 · 检验</text>
+    <text class="box-line"  x="1626" y="544">— 既往病史</text>
+    <text class="box-line"  x="1626" y="560">— 健康档案</text>
+    <rect x="1626" y="572" width="80" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1666" y="584" text-anchor="middle" fill="var(--st-tbd)">权限 待确认</text>
+  </g>
+
+  <!-- =================== TIER 4 用户端 (y=665-795) =================== -->
+  <!-- 4 nodes, w=408, gap=49 - aligned with Tier 2 -->
+  <g>
+    <rect x="60" y="665" width="408" height="130" rx="2" fill="#fff" stroke="#A8632F" stroke-width="1.5"/>
+    <rect x="60" y="665" width="3" height="130" fill="#A8632F"/>
+    <text class="box-title" x="78" y="690">基层卫生院（执行端）</text>
+    <text class="box-sub"   x="78" y="708">承担主动筛查、动员、随访</text>
+    <text class="box-line"  x="78" y="730">— 使用工具：基层 HIS、公卫系统</text>
+    <text class="box-line"  x="78" y="746">— 厦门 I 健康基层端</text>
+    <text class="box-line"  x="78" y="762">— 需要：稳定的工作机制和考核激励</text>
+    <rect x="78" y="772" width="40" height="18" rx="9" fill="var(--st-done-bg)"/>
+    <text class="badge-text" x="98" y="784" text-anchor="middle" fill="var(--st-done)">已建</text>
+    <rect x="126" y="772" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="176" y="784" text-anchor="middle" fill="var(--st-tbd)">动力 待加强</text>
+  </g>
+  <g>
+    <rect x="517" y="665" width="408" height="130" rx="2" fill="#fff" stroke="#8A4060" stroke-width="1.5"/>
+    <rect x="517" y="665" width="3" height="130" fill="#8A4060"/>
+    <text class="box-title" x="535" y="690">第三方运营公司</text>
+    <text class="box-sub"   x="535" y="708">运营协助 · 不做医疗决策</text>
+    <text class="box-line"  x="535" y="730">— 患者通知、登记、组织、追踪</text>
+    <text class="box-line"  x="535" y="746">— 协助预约、随访提醒、运营报表</text>
+    <text class="box-line"  x="535" y="762">— 数据访问范围需单独约定</text>
+    <rect x="535" y="772" width="40" height="18" rx="9" fill="var(--st-new-bg)"/>
+    <text class="badge-text" x="555" y="784" text-anchor="middle" fill="var(--st-new)">待建</text>
+    <rect x="583" y="772" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="633" y="784" text-anchor="middle" fill="var(--st-tbd)">合规边界 待确认</text>
+  </g>
+  <g>
+    <rect x="974" y="665" width="408" height="130" rx="2" fill="#fff" stroke="#8A4060" stroke-width="0.8"/>
+    <rect x="974" y="665" width="3" height="130" fill="#8A4060"/>
+    <text class="box-title" x="992" y="690">患者 App / 统一服务入口</text>
+    <text class="box-sub"   x="992" y="708">尽量复用现有患者端</text>
+    <text class="box-line"  x="992" y="730">— 预约 · 提醒 · 随访 · 健康教育</text>
+    <text class="box-line"  x="992" y="746">— 患者自填症状、用药打卡</text>
+    <text class="box-line"  x="992" y="762">— 厦门 I 健康端 / 医院公众号</text>
+    <rect x="992" y="772" width="70" height="18" rx="9" fill="var(--st-extend-bg)"/>
+    <text class="badge-text" x="1027" y="784" text-anchor="middle" fill="var(--st-extend)">已建可扩展</text>
+    <rect x="1070" y="772" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1120" y="784" text-anchor="middle" fill="var(--st-tbd)">复用方案 待确认</text>
+  </g>
+  <g>
+    <rect x="1431" y="665" width="408" height="130" rx="2" fill="#fff" stroke="#5A554E" stroke-width="0.8" stroke-dasharray="3 2"/>
+    <text class="box-title" x="1449" y="690">居家设备 / 可穿戴</text>
+    <text class="box-sub"   x="1449" y="708">触发预警</text>
+    <text class="box-line"  x="1449" y="730">— 血压计 · 心电贴 · 智能手环</text>
+    <text class="box-line"  x="1449" y="746">— 居家自测数据</text>
+    <text class="box-line"  x="1449" y="762">— 设备厂家多 · 接入方式不一</text>
+    <rect x="1449" y="772" width="40" height="18" rx="9" fill="var(--st-new-bg)"/>
+    <text class="badge-text" x="1469" y="784" text-anchor="middle" fill="var(--st-new)">待建</text>
+    <rect x="1497" y="772" width="100" height="18" rx="9" fill="var(--st-tbd-bg)"/>
+    <text class="badge-text" x="1547" y="784" text-anchor="middle" fill="var(--st-tbd)">接入路径 待确认</text>
+  </g>
+
+  <!-- =================== TIER 5 看板 (y=865-995) =================== -->
+  <g>
+    <rect x="60" y="865" width="1780" height="130" rx="2" fill="#fff" stroke="#1F1E1D" stroke-width="0.8"/>
+    <rect x="60" y="865" width="3" height="130" fill="#1F1E1D"/>
+    <text class="box-title" x="78" y="890" style="font-size:14px">管理看板 · 统计分析 · 阶段汇报</text>
+    <text class="box-line" x="78" y="910">— 三业务线运行总览 · 患者漏斗：筛查 → 上转 → 治疗 → 下转 → 随访</text>
+    <text class="box-line" x="78" y="930">— 指标维度：筛查人数 · 阳性率 · 上转率 · 预约成功率 · 治疗转化率 · 下转率 · 随访完成率 · 复诊率 · 数据同步及时率 · 基层参与度 · 患者满意度</text>
+    <text class="box-line" x="78" y="950">— 月度 / 季度汇报材料自动取数 · 经费使用 · 项目里程碑 · 上级回访闭环</text>
+    <text class="box-line" x="78" y="970">— 取数来源：统一患者信息池 / 厦门 I 健康 / 胸痛急救系统 / 我院 HIS</text>
+    <text class="box-tbd"  x="78" y="988">当前阶段只展示指标维度，具体目标值由项目负责人确认后再写入</text>
+  </g>
+
+  <!-- ===================== EDGES (clean routing through tier gaps) ===================== -->
+
+  <!-- T2-T3 gap centered at y=430 -->
+  <!-- T3-T4 gap centered at y=630 -->
+  <!-- T1-T2 gap centered at y=230 -->
+  <!-- T4-T5 gap centered at y=830 -->
+
+  <!-- T3→T2: 我院HIS (x=176) → 厦门I健康 (x=264) - up-right -->
+  <path class="edge svc" d="M176,465 L176,420 L264,420 L264,395" marker-end="url(#ah-svc)"/>
+  <!-- Label -->
+  <rect x="180" y="412" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="184" y="423">出院摘要</text>
+
+  <!-- T3→T2: 我院HIS (x=176) → 胸痛急救系统 (x=1178) - up-right long -->
+  <path class="edge svc" d="M200,465 L200,440 L1178,440 L1178,395" marker-end="url(#ah-svc)"/>
+  <rect x="660" y="432" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="664" y="443">救治过程</text>
+
+  <!-- T3→T2: 心电中心 (x=692) → 胸痛急救系统 (x=1178) - up-right -->
+  <path class="edge data" d="M692,465 L692,425 L1150,425 L1150,395" marker-end="url(#ah-data)"/>
+  <rect x="850" y="417" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="854" y="428">心电报告</text>
+
+  <!-- T3→T2: AI心电 (x=950) → 厦门I健康 (x=264) - up-left long -->
+  <path class="edge data" d="M950,465 L950,450 L290,450 L290,395" marker-end="url(#ah-data)"/>
+  <rect x="540" y="442" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="544" y="453">疑似名单</text>
+
+  <!-- T3→T2: 冠心病项目 (x=1208) → 厦门I健康 (x=264) - up-left -->
+  <path class="edge svc" d="M1208,465 L1208,415 L320,415 L320,395" marker-end="url(#ah-svc)"/>
+  <rect x="700" y="407" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="704" y="418">已纳管</text>
+
+  <!-- T3→T2: 基层HIS (x=1466) → 厦门I健康 (x=350) - 数据回流 long -->
+  <path class="edge data" d="M1466,465 L1466,455 L350,455 L350,395" marker-end="url(#ah-data)"/>
+  <rect x="850" y="447" width="100" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="854" y="458">随访结果回流</text>
+
+  <!-- T2→T1: 胸痛急救系统 (x=1178) → 市级胸痛 (x=588) -->
+  <path class="edge data" d="M1100,265 L1100,225 L588,225 L588,195" marker-end="url(#ah-data)"/>
+  <rect x="830" y="217" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="834" y="228">实时上报</text>
+
+  <!-- T2→T1: 胸痛急救系统 (x=1178) → 国家胸痛 (x=950) -->
+  <path class="edge data" d="M1200,265 L1200,235 L950,235 L950,195" marker-end="url(#ah-data)"/>
+
+  <!-- T2→T1: 厦门I健康 (x=264) → 国家心血管 (x=1312) - long -->
+  <path class="edge data" d="M340,265 L340,215 L1312,215 L1312,195" marker-end="url(#ah-data)"/>
+  <rect x="700" y="207" width="100" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="704" y="218">慢病数据上报</text>
+
+  <!-- T2→T1: 厦门I健康 → 市级基层公卫 (待确认) - long -->
+  <path class="edge tbd" d="M380,265 L380,245 L1674,245 L1674,195" marker-end="url(#ah-tbd)"/>
+  <rect x="1000" y="237" width="100" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="1004" y="248" fill="var(--c-tbd)">使用边界 待确认</text>
+
+  <!-- T1→T2: 卫健委 → 厦门I健康 (政策授权, dotted) -->
+  <path class="edge tbd" d="M226,195 L226,230 L120,230 L120,265" marker-end="url(#ah-tbd)"/>
+  <rect x="60" y="222" width="100" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="64" y="233" fill="var(--c-tbd)">政策授权 / 经费</text>
+
+  <!-- T2 internal: 厦门I健康 ↔ 统一信息池 (adjacent, 待确认 形态) -->
+  <path class="edge tbd" d="M468,310 L517,310" marker-end="url(#ah-tbd)"/>
+  <path class="edge tbd" d="M517,335 L468,335" marker-end="url(#ah-tbd)"/>
+  <rect x="455" y="350" width="76" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="459" y="361" fill="var(--c-tbd)">合并形态 待定</text>
+
+  <!-- T2 internal: 胸痛急救系统 ↔ 厦门I健康 (待确认 出院下转): route via gap below at y=410 -->
+  <path class="edge tbd" d="M974,395 L974,410 L468,410 L468,395" marker-end="url(#ah-tbd)"/>
+  <rect x="660" y="402" width="120" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="664" y="413" fill="var(--c-tbd)">出院下转打通 待确认</text>
+
+  <!-- T2 internal: 分级诊疗办 ↔ 厦门I健康 (协同): route via gap above at y=255 -->
+  <path class="edge data" d="M1431,310 L1431,255 L468,255 L468,290" marker-end="url(#ah-data)"/>
+  <rect x="880" y="247" width="80" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="884" y="258">工单协同</text>
+
+  <!-- T4→T2: 基层卫生院 (x=264) → 厦门I健康 (x=264): route via T3 gutter x=305 -->
+  <path class="edge svc" d="M264,665 L264,635 L305,635 L305,420 L305,420 L264,420 L264,395" stroke-dasharray="0" marker-end="url(#ah-svc)" stroke="#2C2B29" stroke-width="1.4" fill="none"/>
+  <!-- Simplified path: use straight L route through T3 gutter at x=305 -->
+
+  <!-- T4→T2: 第三方 (x=721) → 分级诊疗办 (x=1635): route via T3 gutter x=821 then long horizontal -->
+  <path class="edge data" d="M721,665 L721,635 L821,635 L821,420 L1635,420 L1635,395" marker-end="url(#ah-data)"/>
+  <rect x="1180" y="412" width="120" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="1184" y="423">第三方 ↔ 分级诊疗办</text>
+
+  <!-- T4→T2: 患者App (x=1178) → 厦门I健康 (x=264): route via T3 gutter x=1079 -->
+  <path class="edge data" d="M1178,665 L1178,650 L1079,650 L1079,460 L1079,460 L380,460 L380,395" marker-end="url(#ah-data)"/>
+
+  <!-- T2→T4: 厦门I健康 → 患者App: route via T3 gutter x=1337 -->
+  <path class="edge svc" d="M400,395 L400,470 L400,470 L1337,470 L1337,650 L1200,650 L1200,665" marker-end="url(#ah-svc)"/>
+  <rect x="900" y="462" width="100" height="14" fill="#fff" opacity="0.92"/>
+  <text class="edge-label" x="904" y="473">推送提醒</text>
+
+  <!-- T2 → T5 (取数): thin lines from each T2 box down -->
+  <path class="edge dim" d="M264,395 L264,865" marker-end="url(#ah-dim)"/>
+  <path class="edge dim" d="M721,395 L721,865" marker-end="url(#ah-dim)"/>
+  <path class="edge dim" d="M1178,395 L1178,865" marker-end="url(#ah-dim)"/>
+  <path class="edge dim" d="M1635,395 L1635,865" marker-end="url(#ah-dim)"/>
+
+</svg>
+</div>
+
+<div class="panel">
+  <h3><span class="dot" style="background:var(--accent);"></span>接口清单（请各家供应商认领、补充字段后回填）</h3>
+  <table class="interfaces">
+    <thead>
+      <tr>
+        <th style="width:18%">源系统</th>
+        <th style="width:4%"></th>
+        <th style="width:18%">目标系统</th>
+        <th style="width:24%">接口内容</th>
+        <th style="width:10%">频率</th>
+        <th style="width:11%">状态</th>
+        <th style="width:15%">主要责任方</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="src">我院 HIS</td><td class="arrow">→</td><td class="tgt">厦门 I 健康</td><td>出院摘要、用药方案、随访计划 → 触发下转工单</td><td>出院即刻 / T+1</td><td><span class="badge tbd">字段 待确认</span></td><td>HIS 厂家 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">我院 HIS</td><td class="arrow">→</td><td class="tgt">胸痛急救系统</td><td>救治过程、关键时间节点、出院信息</td><td>实时 / 事件触发</td><td><span class="badge done">已建</span></td><td>HIS 厂家 + 胸痛系统厂家</td></tr>
+      <tr><td class="src">胸痛急救系统</td><td class="arrow bi">↔</td><td class="tgt">厦门 I 健康</td><td>急诊出院患者打通：胸痛档案 ID ↔ 厦门 I 健康患者主索引</td><td>事件触发</td><td><span class="badge tbd">方案 待确认</span></td><td>胸痛系统厂家 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">胸痛急救系统</td><td class="arrow">↑</td><td class="tgt">市级胸痛中心平台</td><td>实时上报关键时间节点、患者基本信息（脱敏）</td><td>实时</td><td><span class="badge done">已建</span></td><td>胸痛系统厂家</td></tr>
+      <tr><td class="src">胸痛急救系统</td><td class="arrow">↑</td><td class="tgt">国家胸痛中心数据平台</td><td>出院数据上报、卓越胸痛单元考核字段</td><td>出院后批量</td><td><span class="badge done">已建</span></td><td>胸痛系统厂家</td></tr>
+      <tr><td class="src">基层心电 / 可穿戴设备</td><td class="arrow">→</td><td class="tgt">AI 心电 / 房颤筛查</td><td>心电图原始数据 / 单导联连续数据</td><td>实时 / 批量</td><td><span class="badge tbd">设备厂家 待清单</span></td><td>设备厂家 + 筛查系统厂家</td></tr>
+      <tr><td class="src">AI 心电 / 房颤筛查</td><td class="arrow">→</td><td class="tgt">心电诊断中心</td><td>AI 初筛 → 专科判读流转</td><td>事件触发</td><td><span class="badge new">待建</span></td><td>筛查系统厂家 + 我院心电中心</td></tr>
+      <tr><td class="src">AI 心电 / 房颤筛查</td><td class="arrow">→</td><td class="tgt">厦门 I 健康（房颤模块）</td><td>疑似房颤名单、诊断结果</td><td>批量 + 实时</td><td><span class="badge tbd">房颤模块 待建</span></td><td>筛查系统厂家 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">冠心病高危管理项目</td><td class="arrow">→</td><td class="tgt">厦门 I 健康</td><td>高危患者档案、风险分层、干预记录</td><td>持续</td><td><span class="badge done">已建</span></td><td>厦门 I 健康厂家</td></tr>
+      <tr><td class="src">厦门 I 健康</td><td class="arrow">→</td><td class="tgt">基层 HIS / 公卫</td><td>下转任务、随访计划、用药方案</td><td>事件触发</td><td><span class="badge tbd">多厂家适配 待确认</span></td><td>厦门 I 健康厂家 + 基层 HIS 各厂家</td></tr>
+      <tr><td class="src">基层 HIS / 公卫</td><td class="arrow">→</td><td class="tgt">厦门 I 健康</td><td>随访结果、异常预警、用药依从、复诊需求</td><td>周期 + 事件</td><td><span class="badge tbd">字段标准 待对齐</span></td><td>基层 HIS 各厂家 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">厦门 I 健康</td><td class="arrow">→</td><td class="tgt">国家心血管 / 慢病平台</td><td>房颤登记、冠心病高危登记、随访数据</td><td>批量</td><td><span class="badge done">已建</span></td><td>厦门 I 健康厂家</td></tr>
+      <tr><td class="src">厦门 I 健康</td><td class="arrow bi">↔</td><td class="tgt">市级基层公卫平台</td><td>基层健康档案 · 慢病随访（数据使用边界协调）</td><td>—</td><td><span class="badge tbd">使用边界 待确认</span></td><td>卫健委 + 厦门 I 健康厂家 + 市级平台方</td></tr>
+      <tr><td class="src">厦门 I 健康</td><td class="arrow">→</td><td class="tgt">患者 App / 统一服务入口</td><td>预约提醒、随访问卷、健康教育推送</td><td>事件触发</td><td><span class="badge tbd">复用方案 待确认</span></td><td>厦门 I 健康厂家 + 患者端厂家</td></tr>
+      <tr><td class="src">患者 App</td><td class="arrow">→</td><td class="tgt">厦门 I 健康</td><td>患者自填症状、用药打卡、问卷反馈</td><td>持续</td><td><span class="badge new">待建</span></td><td>患者端厂家 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">分级诊疗办公室</td><td class="arrow bi">↔</td><td class="tgt">第三方运营公司</td><td>预约协助工单、随访任务分配、运营报表回收</td><td>持续</td><td><span class="badge new">待建</span></td><td>分级诊疗办 + 第三方</td></tr>
+      <tr><td class="src">第三方运营公司</td><td class="arrow">→</td><td class="tgt">厦门 I 健康</td><td>患者通知 / 预约结果回写（按权限范围）</td><td>事件触发</td><td><span class="badge tbd">访问权限 待约定</span></td><td>第三方 + 厦门 I 健康厂家</td></tr>
+      <tr><td class="src">居家设备 / 可穿戴</td><td class="arrow">→</td><td class="tgt">患者 App / 厦门 I 健康</td><td>居家血压、心电、心率自测数据</td><td>实时 / 批量</td><td><span class="badge tbd">接入路径 待确认</span></td><td>设备厂家 + 患者端厂家</td></tr>
+      <tr><td class="src">我院 EMPI</td><td class="arrow bi">↔</td><td class="tgt">统一患者信息池主索引</td><td>院内患者 ID ↔ 全流程主索引映射规则</td><td>—</td><td><span class="badge tbd">规则 待确认</span></td><td>HIS 厂家 + 统一信息池建设方</td></tr>
+      <tr><td class="src">厦门 I 健康 / 胸痛 / HIS</td><td class="arrow">→</td><td class="tgt">管理看板</td><td>三业务线指标取数、患者漏斗、阶段报告</td><td>T+1</td><td><span class="badge new">待建</span></td><td>厦门 I 健康厂家 + 看板建设方</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel checklist">
+  <h3><span class="dot" style="background:var(--c-tbd);"></span>会议沟通时的"必问清单"</h3>
+  <ul>
+    <li><span class="li-num">01</span><div><b>身份对齐 ——</b> 请贵公司在图上指出"我家系统所在节点"，并标注主要数据流向</div></li>
+    <li><span class="li-num">02</span><div><b>接口能力 ——</b> 对于"待确认"的接口，贵公司的能力 / 时间 / 价格是怎样的？</div></li>
+    <li><span class="li-num">03</span><div><b>历史经验 ——</b> 是否与厦门 I 健康 / 胸痛急救系统 / 国家平台对接过？典型字段、典型坑？</div></li>
+    <li><span class="li-num">04</span><div><b>多厂家适配 ——</b> 基层 HIS 多厂家场景下，是否能提供统一适配方案？</div></li>
+    <li><span class="li-num">05</span><div><b>权限与合规 ——</b> 数据脱敏、操作日志、传输加密、按业务线分级授权的支持情况</div></li>
+    <li><span class="li-num">06</span><div><b>实施路径 ——</b> 建议从哪条业务线 / 哪个区先做端到端验证？</div></li>
+    <li><span class="li-num">07</span><div><b>责任清单 ——</b> 每个"待确认"项的负责人、闭环时间、验收标准</div></li>
+  </ul>
+</div>
+
+<div class="footer">系统接口全景图 · 作为供应商沟通主纲 · 接口字段以最终协议为准 · 表格状态根据沟通进度动态更新</div>
+
+</div>
+</body>
+</html>

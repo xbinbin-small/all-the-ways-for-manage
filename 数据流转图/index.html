@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>心血管疾病全流程管理 · 数据流转图集</title>
+<style>
+  :root{
+    --cream:#F5F0E8;
+    --cream-soft:#FAF7F2;
+    --paper:#FFFFFF;
+    --ink:#1F1E1D;
+    --ink-2:#3D3A36;
+    --ink-3:#6B655D;
+    --ink-4:#8B8579;
+    --hairline:#E5DDD0;
+    --hairline-soft:#EFE9DD;
+    --accent:#CC785C;
+    --accent-soft:#D4926F;
+    --accent-bg:#F4E1D5;
+
+    --c-chest:#A8453A;
+    --c-chest-bg:#F1DDD8;
+    --c-af:#4A6B8A;
+    --c-af-bg:#DDE4ED;
+    --c-chd:#5A7A4B;
+    --c-chd-bg:#DFE7D7;
+    --c-hub:#6B4A6B;
+    --c-hub-bg:#E5D8E5;
+    --c-grass:#A8632F;
+    --c-grass-bg:#F0DCC4;
+    --c-reg:#5A554E;
+    --c-reg-bg:#E5E0D8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.7;letter-spacing:0.01em;}
+  .wrap{max-width:1180px;margin:0 auto;padding:64px 56px 96px;}
+
+  .serif{font-family:"Charter","Iowan Old Style","Source Serif Pro",Georgia,"Songti SC",serif;}
+
+  header.hero{margin-bottom:56px;border-bottom:1px solid var(--hairline);padding-bottom:40px;}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;margin-bottom:18px;}
+  .eyebrow::before{content:"";width:18px;height:1px;background:var(--accent);}
+  h1.serif{font-size:42px;margin:0 0 18px;letter-spacing:-0.015em;line-height:1.18;font-weight:500;color:var(--ink);}
+  .lead{color:var(--ink-2);font-size:17px;max-width:780px;line-height:1.65;}
+  .lead b{color:var(--ink);font-weight:600;}
+  .meta-line{margin-top:24px;font-size:13px;color:var(--ink-3);line-height:1.7;}
+  .meta-line b{color:var(--ink-2);font-weight:600;}
+  .meta-line code{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12px;background:var(--cream-soft);padding:2px 6px;border-radius:3px;border:1px solid var(--hairline);}
+
+  section{margin-top:56px;}
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px;border-bottom:1px solid var(--hairline);padding-bottom:14px;}
+  .section-h h2{font-size:13px;margin:0;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-2);}
+  .section-h .h-count{font-size:12px;color:var(--ink-4);font-family:"SF Mono",ui-monospace,monospace;letter-spacing:0.05em;}
+
+  .legend-row{display:flex;flex-wrap:wrap;gap:14px 28px;padding:0;background:transparent;margin-bottom:32px;font-size:13px;color:var(--ink-3);}
+  .legend-row .item{display:flex;align-items:center;gap:10px;}
+  .legend-row .sw{width:11px;height:11px;border-radius:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--hairline);border:1px solid var(--hairline);border-radius:2px;overflow:hidden;}
+  .card{background:var(--paper);padding:36px 36px 32px;display:flex;flex-direction:column;gap:14px;transition:background 0.18s ease;text-decoration:none;color:inherit;position:relative;min-height:240px;}
+  .card:hover{background:var(--cream-soft);}
+  .card .num{font-size:11px;color:var(--ink-4);font-weight:600;letter-spacing:0.18em;font-family:"SF Mono",ui-monospace,monospace;text-transform:uppercase;}
+  .card .ttl{font-size:24px;font-weight:500;color:var(--ink);letter-spacing:-0.01em;line-height:1.3;}
+  .card .desc{color:var(--ink-2);font-size:14.5px;line-height:1.65;flex:1;}
+  .card .for{font-size:12.5px;color:var(--ink-3);border-top:1px solid var(--hairline-soft);padding-top:14px;}
+  .card .for b{color:var(--ink-2);font-weight:600;}
+  .card .arrow{position:absolute;bottom:32px;right:36px;font-size:20px;color:var(--ink-4);transition:0.18s;}
+  .card:hover .arrow{color:var(--accent);transform:translateX(4px);}
+  .card.featured{grid-column:span 2;background:var(--cream-soft);}
+  .card.featured .ttl{font-size:28px;}
+  .card.featured .desc{font-size:15px;}
+
+  .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:500;border:1px solid;}
+  .tag.chest{color:var(--c-chest);border-color:var(--c-chest);background:var(--c-chest-bg);}
+  .tag.af{color:var(--c-af);border-color:var(--c-af);background:var(--c-af-bg);}
+  .tag.chd{color:var(--c-chd);border-color:var(--c-chd);background:var(--c-chd-bg);}
+  .tag.hub{color:var(--c-hub);border-color:var(--c-hub);background:var(--c-hub-bg);}
+  .tag.reg{color:var(--c-reg);border-color:var(--c-reg);background:var(--c-reg-bg);}
+
+  .principles{background:var(--paper);border:1px solid var(--hairline);padding:36px 40px;}
+  .principles p.flow{margin:0;color:var(--ink-2);font-size:15px;line-height:1.85;}
+  .principles p.flow b{color:var(--ink);font-weight:600;padding:1px 4px;background:var(--accent-bg);border-radius:2px;}
+  .principles ul{margin:0;padding:0;list-style:none;}
+  .principles li{padding:18px 0;border-bottom:1px solid var(--hairline-soft);color:var(--ink-2);font-size:14.5px;line-height:1.7;display:flex;gap:18px;}
+  .principles li:last-child{border-bottom:none;}
+  .principles li:first-child{padding-top:0;}
+  .principles li .li-num{flex-shrink:0;font-size:11px;color:var(--accent);font-weight:600;letter-spacing:0.1em;font-family:"SF Mono",ui-monospace,monospace;margin-top:3px;width:32px;}
+  .principles li b{color:var(--ink);font-weight:600;}
+
+  .footer{margin-top:80px;padding-top:32px;border-top:1px solid var(--hairline);color:var(--ink-4);font-size:12.5px;letter-spacing:0.02em;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">供应商沟通版 · 数据流转图集</div>
+  <h1 class="serif">心血管疾病<br>全流程管理数据流转</h1>
+  <p class="lead">围绕<b>胸痛急救、房颤筛查、冠心病高危慢病管理</b>三条业务线，按"一张图说清一件事"的原则拆为五张子图，用于与各数据供应商分阶段、分主题地对齐数据流转、系统接口与待协调事项。</p>
+  <div class="meta-line">
+    <b>制图依据：</b><code>rules/心血管全流程数据流转与制图说明.md</code><br>
+    <b>使用对象：</b>厦门 I 健康厂家、胸痛急救系统厂家、HIS 厂家、房颤筛查/心电厂家、基层 HIS 厂家、第三方运营<br>
+    <b>说明：</b>所有具体接口字段、权限范围以最终协议为准
+  </div>
+</header>
+
+<div class="legend-row">
+  <div class="item"><span class="sw" style="background:var(--c-chest);"></span>胸痛急救</div>
+  <div class="item"><span class="sw" style="background:var(--c-af);"></span>房颤筛查</div>
+  <div class="item"><span class="sw" style="background:var(--c-chd);"></span>冠心病高危</div>
+  <div class="item"><span class="sw" style="background:var(--c-hub);"></span>中枢平台</div>
+  <div class="item"><span class="sw" style="background:var(--c-reg);"></span>监管上报</div>
+</div>
+
+<section>
+  <div class="section-h">
+    <h2>子图导航</h2>
+    <span class="h-count">04 / 04</span>
+  </div>
+
+  <div class="grid">
+
+    <a class="card featured" href="04-系统接口全景.html">
+      <div class="num">推荐先看 · 主纲</div>
+      <div class="ttl serif">系统接口全景图 + 接口清单</div>
+      <div class="desc">所有系统单独成节点，标出对接关系、数据方向、状态（已建 / 已建可扩展 / 待建 / 待确认），含市级和国家监管平台。用作每次供应商沟通的<b>主纲</b>，三条业务线泳道图作为详图配合使用。</div>
+      <div class="tag-row"><span class="tag hub">系统全景</span><span class="tag reg">监管</span><span class="tag chest">胸痛</span><span class="tag af">房颤</span><span class="tag chd">冠心病</span></div>
+      <div class="for"><b>给谁看 ——</b> 所有数据供应商、分级诊疗办公室、信息科</div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card" href="01-胸痛急救业务线.html">
+      <div class="num">图 01 · 业务线泳道</div>
+      <div class="ttl serif">胸痛急救业务线</div>
+      <div class="desc">从院前发现 → 急救填报 → 上转 → 院内救治 → 出院 → 下转 → 长期随访，逐步展示各方在每个阶段的数据动作。</div>
+      <div class="tag-row"><span class="tag chest">胸痛</span><span class="tag reg">监管</span></div>
+      <div class="for"><b>给谁看 ——</b> 胸痛急救系统厂家、HIS 厂家、基层胸痛单元</div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card" href="02-房颤筛查业务线.html">
+      <div class="num">图 02 · 业务线泳道</div>
+      <div class="ttl serif">房颤筛查业务线</div>
+      <div class="desc">从基层心电 / 可穿戴筛查 → 第三方组织 → 专家下沉确诊 → 预约我院 → 治疗 → 下转 → 长期随访的全过程。</div>
+      <div class="tag-row"><span class="tag af">房颤</span><span class="tag hub">厦门 I 健康</span></div>
+      <div class="for"><b>给谁看 ——</b> 房颤筛查/心电厂家、可穿戴设备厂家、厦门 I 健康厂家</div>
+      <span class="arrow">→</span>
+    </a>
+
+    <a class="card" href="03-冠心病高危业务线.html">
+      <div class="num">图 03 · 业务线泳道</div>
+      <div class="ttl serif">冠心病高危慢病业务线</div>
+      <div class="desc">基于现有冠心病高危管理项目，展示风险分层 → 基层随访 → 异常上转 → 我院诊疗 → 下转 → 再评估的闭环。</div>
+      <div class="tag-row"><span class="tag chd">冠心病</span><span class="tag hub">厦门 I 健康</span></div>
+      <div class="for"><b>给谁看 ——</b> 厦门 I 健康厂家、基层 HIS / 公卫系统厂家</div>
+      <span class="arrow">→</span>
+    </a>
+
+  </div>
+</section>
+
+<section>
+  <div class="section-h">
+    <h2>三条业务线的共同主线</h2>
+    <span class="h-count">PRINCIPLE</span>
+  </div>
+  <div class="principles">
+    <p class="flow"><b>多入口发现患者</b> → <b>统一患者信息池</b> → 基层初筛与动员 → <b>我院专科评估</b> → 门诊 / 检查 / 住院 / 手术 → <b>出院后下转基层</b> → 基层长期随访 → 异常预警、复诊或再干预 → <b>阶段性统计分析与汇报</b></p>
+  </div>
+</section>
+
+<section>
+  <div class="section-h">
+    <h2>与供应商沟通的关键原则</h2>
+    <span class="h-count">07 ITEMS</span>
+  </div>
+  <div class="principles">
+    <ul>
+      <li><span class="li-num">01</span><div><b>不另建独立 App / 大平台。</b>尽量在现有系统（厦门 I 健康、胸痛急救系统、HIS、基层 HIS、患者 App）上扩展，避免给患者和基层带来新的入口负担。</div></li>
+      <li><span class="li-num">02</span><div><b>每个系统单独成节点。</b>不把所有源系统合并描述为"一个数据中台"，方便各供应商对照自己的系统。</div></li>
+      <li><span class="li-num">03</span><div><b>区分三类流程。</b>医疗服务流程（实线） / 数据上报与回流（虚线） / 待确认接口（点线 + 琥珀色标注）。</div></li>
+      <li><span class="li-num">04</span><div><b>三业务线主线一致。</b>胸痛 / 房颤 / 冠心病高危均走「入口 → 中枢 → 我院 → 基层 → 随访」，差异主要在入口形态和上报对象。</div></li>
+      <li><span class="li-num">05</span><div><b>数据权限边界。</b>市级 / 国家平台数据使用必须有授权依据；我院只在权限范围内做二次分析，不擅自越界。</div></li>
+      <li><span class="li-num">06</span><div><b>第三方仅做运营协助。</b>不涉及医疗决策、不接触原始病历；可见字段、操作日志会单独约定。</div></li>
+      <li><span class="li-num">07</span><div><b>指标不固定数值。</b>当前阶段图中只展示指标维度（筛查人数、上转率、下转率、随访完成率等），具体目标值由项目负责人确认后再写入。</div></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="section-h">
+    <h2>建议的供应商沟通流程</h2>
+    <span class="h-count">PROCESS</span>
+  </div>
+  <div class="principles">
+    <ul>
+      <li><span class="li-num">会前</span><div>把<b>图 04（系统接口全景）</b>+ 对应业务线泳道图发给供应商，请其在图上标注「我家系统所在节点」「可对接的接口」「待协调事项」。</div></li>
+      <li><span class="li-num">会中</span><div>按业务线逐节点确认数据范围、字段、刷新频率；所有"待确认"标记必须明确责任人和闭环时间。</div></li>
+      <li><span class="li-num">会后</span><div>形成《系统接口清单 v0.1》，由<b>分级诊疗办公室</b>统一维护，作为下次沟通基线。</div></li>
+      <li><span class="li-num">验证</span><div>建议选<b>房颤业务线</b>做端到端联调（流程相对干净），跑通后再推广其余两条。</div></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="footer">
+  本图集为项目内部沟通用稿 &nbsp;·&nbsp; 具体字段、权限、接口以最终协议为准<br>
+  制图依据：《心血管全流程数据流转与制图说明》
+</footer>
+
+</div>
+</body>
+</html>
